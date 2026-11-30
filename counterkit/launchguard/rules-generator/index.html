@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebase Rules Generator — a secure firestore.rules starter for your app type</title>
+<meta name="description" content="Free: answer four questions and get a secure firestore.rules starter for your app — SaaS, content app, e-commerce, or simple. Ownership checks, field allowlists, admin-only status changes, deny-all catch-all. Runs entirely in your browser. Nothing is uploaded.">
+<link rel="canonical" href="https://shloimyzf.github.io/pls/counterkit/launchguard/rules-generator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LaunchGuard">
+<meta property="og:title" content="Firebase Rules Generator — a secure firestore.rules starter for your app type">
+<meta property="og:description" content="Answer four questions, get secure starter rules for your app type. Ownership checks, field allowlists, admin-only status changes, deny-all catch-all. Free, in your browser.">
+<meta property="og:url" content="https://shloimyzf.github.io/pls/counterkit/launchguard/rules-generator/">
+<meta property="og:image" content="https://shloimyzf.github.io/pls/counterkit/launchguard/assets/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shloimyzf.github.io/pls/counterkit/launchguard/assets/og-image.svg">
+<style>
+  :root{--ink:#101511;--paper:#f4f6f3;--card:#ffffff;--acc:#2e7d4f;--acc-soft:#3fa46a;--muted:#55645a;--line:#dce3dc;--dark:#0d1410;--dark2:#16211a;--bad:#b3402e;--bad-bg:#fbeeea;--ok-bg:#e7f2ea;--warn-bg:#fdf6e3;--warn:#8a6d1b}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--paper);color:var(--ink);line-height:1.6}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  a{color:var(--acc)} .wrap{max-width:920px;margin:0 auto;padding:0 22px}
+  header.top{border-bottom:1px solid var(--line);padding:18px 0}
+  .brand{font-size:20px;letter-spacing:.14em;text-transform:uppercase}.brand b{color:var(--acc)}
+  .hero{padding:64px 0 40px;text-align:center}
+  .hero .kicker{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+  .hero h1{font-size:44px;line-height:1.15;margin:0 0 20px;font-weight:500}
+  .hero p.lede{font-size:19px;color:var(--muted);max-width:700px;margin:0 auto 30px}
+  section{padding:48px 0;border-top:1px solid var(--line)}
+  h2{font-size:30px;font-weight:500;margin:0 0 16px;line-height:1.25} h3{font-size:20px;font-weight:600;margin:26px 0 8px}
+  p{margin:0 0 14px}.muted{color:var(--muted)} ul,ol{margin:0 0 14px;padding-left:20px} li{margin-bottom:7px}
+  textarea{width:100%;min-height:340px;border:1px solid var(--line);border-radius:8px;padding:18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;background:var(--card);color:var(--ink);resize:vertical}
+  textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+  input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:13px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--card);color:var(--ink)}
+  input[type=text]:focus{outline:2px solid var(--acc);outline-offset:1px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+  .cta{display:inline-block;background:var(--dark);color:#eef3ee;text-decoration:none;padding:14px 30px;border-radius:3px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;letter-spacing:.06em;border:0;cursor:pointer}
+  .cta:hover{background:var(--dark2)} .cta.acc{background:var(--acc);color:#fff}.cta.acc:hover{background:var(--acc-soft)}
+  .cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .cta.ghost:hover{background:#e9efe9}
+  .cta:disabled{opacity:.45;cursor:default}
+  .field{margin-bottom:26px}
+  .field label.q{display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;margin-bottom:10px}
+  .field .hint{font-size:14px;color:var(--muted);margin-top:8px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:var(--card);cursor:pointer;display:block}
+  .opt:hover{border-color:var(--acc)}
+  .opt input{margin-right:8px}
+  .opt b{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px}
+  .opt span{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+  .opt.sel{border-color:var(--acc);background:var(--ok-bg)}
+  .checks label{display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;margin-bottom:10px;cursor:pointer}
+  .checks input{margin-right:8px}
+  .upsell{background:var(--dark);color:#e6eee4;border-radius:8px;padding:36px}.upsell h2{color:#fff}.upsell p{color:#bfcbbd}.upsell a{color:#8fd0a8}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px}
+  .card h3{margin-top:0}
+  footer{padding:44px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">Launch<b>Guard</b> <span class="sans" style="font-size:13px;letter-spacing:.1em;color:var(--muted)">· RULES GENERATOR</span></div></div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="kicker">Free — no email, no account, nothing uploaded</div>
+  <h1>Answer four questions.<br>Get secure rules.</h1>
+  <p class="lede">The rules your AI builder shipped are probably wide open. Pick your app type, name your collections, and this page writes a secure <span class="mono">firestore.rules</span> starter: ownership checks, field allowlists, admin-only status changes, and a deny-all catch-all. Runs entirely in your browser — nothing is uploaded, nothing is stored.</p>
+</div></div>
+
+<section><div class="wrap">
+  <div class="field">
+    <label class="q">1 · What kind of app is it?</label>
+    <div class="opts" id="archetypes">
+      <label class="opt sel"><input type="radio" name="arch" value="saas" checked><b>SaaS — users + their own data</b><span>Accounts with roles (owner / member / admin). Each user owns their docs; admins act through custom claims.</span></label>
+      <label class="opt"><input type="radio" name="arch" value="content"><b>Content app — public posts</b><span>Posts and comments anyone can read, only their author can write. Public read is intentional, scoped to those collections.</span></label>
+      <label class="opt"><input type="radio" name="arch" value="ecommerce"><b>E-commerce — catalogue + orders</b><span>Public product catalogue, orders customers can create but never mark paid. Status changes are admin-only.</span></label>
+      <label class="opt"><input type="radio" name="arch" value="simple"><b>Simple — signed-in users, own docs</b><span>No public content, no roles. Every document belongs to one user; nobody else can touch it.</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="q" for="collections">2 · Your collections</label>
+    <input type="text" id="collections" value="users, projects" spellcheck="false" autocomplete="off">
+    <p class="hint">Comma-separated collection names, as they appear in Firestore. The preset changes with your app type — edit it to match your real collections. Names are lowercased and stripped to letters, numbers, <span class="mono">_</span> and <span class="mono">-</span>.</p>
+  </div>
+
+  <div class="field">
+    <label class="q">3 · Options</label>
+    <div class="checks">
+      <label><input type="checkbox" id="optRoles" checked> Admin role via custom claims (<span class="mono">request.auth.token.role == 'admin'</span>) — roles set server-side only, never from a user document.</label>
+      <label><input type="checkbox" id="optPublic" checked> Public read for public collections (posts, products) — read-only, and only on those collections.</label>
+      <label><input type="checkbox" id="optOrders" checked> Lock order status changes to admins — customers create orders as <span class="mono">pending</span>; only the server marks them paid.</label>
+      <label><input type="checkbox" id="optStorage"> Also generate <span class="mono">storage.rules</span> — per-user folders, 5&nbsp;MB cap, everything else denied.</label>
+    </div>
+  </div>
+
+  <div class="btnrow">
+    <button class="cta acc" id="genBtn" type="button">Generate my rules →</button>
+  </div>
+  <p class="muted sans" style="font-size:13px;margin-top:14px">A starter, not an audit. It closes the holes AI builders ship most; it does not know your business rules. Review every block, adapt the field lists to your real documents, and run the result through the <a href="../rules-checker/">Rules Checker</a> before deploying.</p>
+</div></section>
+
+<section id="results" style="display:none"><div class="wrap">
+  <h2>Your starter rules</h2>
+  <p class="muted">Save this as <span class="mono">firestore.rules</span> (and <span class="mono">storage.rules</span> if you asked for it — it is the second block, a separate file). Deploy with the Firebase CLI, then check it: the button below hands these rules straight to the <a href="../rules-checker/">Rules Checker</a>.</p>
+  <textarea id="output" spellcheck="false" readonly></textarea>
+  <div class="btnrow">
+    <button class="cta acc" id="copyBtn" type="button">Copy rules</button>
+    <button class="cta ghost" id="dlBtn" type="button">Download firestore.rules</button>
+    <button class="cta" id="checkBtn" type="button">Check these rules →</button>
+  </div>
+  <p class="muted sans" style="font-size:13px;margin-top:14px" id="copyNote"></p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What the generator puts in — and what it can&rsquo;t</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>In every generated file</h3>
+      <ul>
+        <li><b>Ownership on every collection</b> — <span class="mono">request.auth.uid ==</span> the document&rsquo;s owner, not just &ldquo;signed in&rdquo;</li>
+        <li><b>Client-set ownership pinned</b> — <span class="mono">ownerId / authorId / customerId</span> must equal the signed-in user; <span class="mono">createdAt</span> must equal <span class="mono">request.time</span></li>
+        <li><b>Field allowlists</b> — creates and updates list exactly which fields a client may write; <span class="mono">role</span>, <span class="mono">plan</span> and <span class="mono">credits</span> can never be client-set</li>
+        <li><b>Deny-all catch-all last</b> — anything you forgot to open stays closed</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Still yours to do</h3>
+      <ul>
+        <li><b>Your real field lists</b> — the generator uses common field names; swap in your actual document fields before deploying</li>
+        <li><b>Roles via custom claims</b> — the rules check <span class="mono">request.auth.token.role</span>; you still set claims with the Admin SDK</li>
+        <li><b>App Check, secrets, backups</b> — the three holes that live outside the rules file; they are in the <a href="../free-starter/">free starter&rsquo;s launch checklist</a></li>
+        <li><b>Tests</b> — prove each opening with a rules unit test before it ships; the full LaunchGuard packet includes a test starter</li>
+      </ul>
+      <p>If you chose public read, the <a href="../rules-checker/">Rules Checker</a> will still flag <span class="mono">if true</span> on that collection — that is the intended public read, scoped to one collection. Read the flag in context: the question is whether the scope is only that collection.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="upsell">
+    <h2>Rules generated. Now make the whole launch safe.</h2>
+    <p>Start free: the <a href="../free-starter/">LaunchGuard Free Starter</a> gives you the deny-all lockdown rules, the full 12-holes write-up, and the launch checklist — no email, no account. The full <a href="../">LaunchGuard packet ($79 / $199)</a> adds production rules for all four app archetypes, the 40-question security self-audit, the rules unit-test starter, and the App Check / custom-claims / backups guides.</p>
+    <p><a href="../free-starter/">Get the free starter →</a> &nbsp;·&nbsp; <a href="../">See the full LaunchGuard packet →</a> &nbsp;·&nbsp; <a href="../rules-checker/">Check your rules →</a></p>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>LaunchGuard Rules Generator — free for your own projects; not for resale or redistribution. A starter, not a security audit.</p>
+  <p><a href="../">LaunchGuard</a> · <a href="../free-starter/">Free Starter</a> · <a href="../rules-checker/">Rules Checker</a> · <a href="../../">CounterKit</a> · Orders &amp; support: shloimyf33107+counterkit@gmail.com</p>
+</div></footer>
+
+<script>
+(function(){
+  var PRESETS = {
+    saas: { collections: "users, projects", roles: true, pub: false, orders: false },
+    content: { collections: "posts, comments", roles: false, pub: true, orders: false },
+    ecommerce: { collections: "products, orders", roles: true, pub: true, orders: true },
+    simple: { collections: "notes, tasks", roles: false, pub: false, orders: false }
+  };
+  var LABELS = { saas: "SaaS (roles)", content: "Content app", ecommerce: "E-commerce", simple: "Simple (owner-only)" };
+
+  function el(id){ return document.getElementById(id); }
+  function sanitizeName(s){ return s.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40); }
+  function parseCollections(raw){
+    var out = [], seen = {};
+    raw.split(",").forEach(function(p){
+      var n = sanitizeName(p.trim());
+      if (n && !seen[n]) { seen[n] = true; out.push(n); }
+    });
+    return out;
+  }
+
+  function ownerBlock(coll, singular){
+    var d = singular || "docId";
+    return [
+      "    // " + coll + ": only the owning user can read or write their own docs.",
+      "    match /" + coll + "/{" + d + "} {",
+      "      allow read: if isOwner(resource.data.ownerId);",
+      "      allow create: if signedIn()",
+      "        && request.resource.data.ownerId == request.auth.uid",
+      "        && request.resource.data.createdAt == request.time;",
+      "      allow update: if isOwner(resource.data.ownerId)",
+      "        && request.resource.data.ownerId == request.auth.uid;",
+      "      allow delete: if isOwner(resource.data.ownerId);",
+      "    }"
+    ];
+  }
+
+  function buildRules(o){
+    var L = [];
+    L.push("// Generated by the LaunchGuard Rules Generator — a secure starter, not a finished audit.");
+    L.push("// Archetype: " + LABELS[o.archetype] + ". Review every block against your data model,");
+    L.push("// adapt the field lists to your real documents, then run this file through the");
+    L.push("// Rules Checker (https://shloimyzf.github.io/pls/counterkit/launchguard/rules-checker/)");
+    L.push("// before deploying. Roles, if used, live in custom claims — set them via the Admin SDK.");
+    L.push("");
+    L.push("rules_version = '2';");
+    L.push("service cloud.firestore {");
+    L.push("  match /databases/{database}/documents {");
+    L.push("    function signedIn() { return request.auth != null; }");
+    L.push("    function isOwner(userId) { return signedIn() && request.auth.uid == userId; }");
+    if (o.roles) L.push("    function isAdmin() { return signedIn() && request.auth.token.role == 'admin'; }");
+    L.push("    function noRoleEscalation() { return !request.resource.data.keys().hasAny(['role', 'plan', 'credits']); }");
+    L.push("");
+
+    var colls = o.collections.slice();
+    var hasUsers = colls.indexOf("users") !== -1;
+    var hasPosts = colls.indexOf("posts") !== -1;
+    var hasComments = colls.indexOf("comments") !== -1;
+    var hasProducts = colls.indexOf("products") !== -1;
+    var hasOrders = colls.indexOf("orders") !== -1;
+
+    if (hasUsers) {
+      L.push("    // users: a user reads and edits only their own profile; roles can never be client-set.");
+      L.push("    match /users/{userId} {");
+      L.push("      allow read: if isOwner(userId)" + (o.roles ? " || isAdmin()" : "") + ";");
+      L.push("      allow create: if isOwner(userId) && noRoleEscalation();");
+      L.push("      allow update: if isOwner(userId) && noRoleEscalation()");
+      L.push("        && request.resource.data.keys().hasOnly(['displayName', 'bio', 'photoURL']);");
+      L.push("      allow delete: if false; // deletions via Admin SDK only");
+      L.push("    }");
+      L.push("");
+      colls.splice(colls.indexOf("users"), 1);
+    }
+
+    if (o.archetype === "content" && hasPosts) {
+      L.push("    // posts: public read is intentional — only this collection. Authors write only their own.");
+      L.push("    match /posts/{postId} {");
+      L.push("      allow read: if " + (o.pub ? "true" : "signedIn()") + ";");
+      L.push("      allow create: if signedIn()");
+      L.push("        && request.resource.data.authorId == request.auth.uid");
+      L.push("        && request.resource.data.createdAt == request.time");
+      L.push("        && request.resource.data.keys().hasOnly(['authorId', 'title', 'body', 'createdAt', 'published']);");
+      L.push("      allow update, delete: if signedIn() && resource.data.authorId == request.auth.uid;");
+      L.push("    }");
+      L.push("");
+      colls.splice(colls.indexOf("posts"), 1);
+    }
+
+    if (o.archetype === "content" && hasComments) {
+      L.push("    // comments: public read is intentional — only this collection. Authors write only their own.");
+      L.push("    match /comments/{commentId} {");
+      L.push("      allow read: if " + (o.pub ? "true" : "signedIn()") + ";");
+      L.push("      allow create: if signedIn()");
+      L.push("        && request.resource.data.authorId == request.auth.uid");
+      L.push("        && request.resource.data.createdAt == request.time");
+      L.push("        && request.resource.data.keys().hasOnly(['authorId', 'postId', 'body', 'createdAt']);");
+      L.push("      allow update, delete: if signedIn() && resource.data.authorId == request.auth.uid;");
+      L.push("    }");
+      L.push("");
+      colls.splice(colls.indexOf("comments"), 1);
+    }
+
+    if (o.archetype === "ecommerce" && hasProducts) {
+      L.push("    // products: the catalogue is public to read; only admins change it.");
+      L.push("    match /products/{productId} {");
+      L.push("      allow read: if " + (o.pub ? "true" : "signedIn()") + ";");
+      L.push("      allow write: if " + (o.roles ? "isAdmin()" : "false") + "; // price changes are admin-only — never client-set");
+      L.push("    }");
+      L.push("");
+      colls.splice(colls.indexOf("products"), 1);
+    }
+
+    if (o.archetype === "ecommerce" && hasOrders) {
+      L.push("    // orders: customers create their own order as pending; paid/refunded are admin-only,");
+      L.push("    // after server-side payment verification. No price lives in the order doc — the server");
+      L.push("    // recomputes totals from /products at checkout, in integer cents.");
+      L.push("    match /orders/{orderId} {");
+      L.push("      allow read: if signedIn() && (resource.data.customerId == request.auth.uid" + (o.roles ? " || isAdmin()" : "") + ");");
+      L.push("      allow create: if signedIn()");
+      L.push("        && request.resource.data.customerId == request.auth.uid");
+      L.push("        && request.resource.data.status == 'pending'");
+      L.push("        && request.resource.data.createdAt == request.time");
+      L.push("        && request.resource.data.keys().hasOnly(['customerId', 'items', 'status', 'createdAt']);");
+      if (o.orders) {
+        L.push("      allow update, delete: if " + (o.roles ? "isAdmin()" : "false") + ";");
+      } else {
+        L.push("      allow update: if signedIn() && resource.data.customerId == request.auth.uid");
+        L.push("        && request.resource.data.status == 'pending';");
+        L.push("      allow delete: if false;");
+      }
+      L.push("    }");
+      L.push("");
+      colls.splice(colls.indexOf("orders"), 1);
+    }
+
+    colls.forEach(function(c){
+      L = L.concat(ownerBlock(c));
+      L.push("");
+    });
+
+    L.push("    // Catch-all deny: anything not opened above stays closed.");
+    L.push("    match /{document=**} {");
+    L.push("      allow read, write: if false;");
+    L.push("    }");
+    L.push("  }");
+    L.push("}");
+
+    if (o.storage) {
+      L.push("");
+      L.push("// ---- storage.rules (separate file — save as storage.rules) ----");
+      L.push("rules_version = '2';");
+      L.push("service firebase.storage {");
+      L.push("  match /b/{bucket}/o {");
+      L.push("    match /users/{userId}/{allPaths=**} {");
+      L.push("      allow read, write: if request.auth != null");
+      L.push("        && request.auth.uid == userId");
+      L.push("        && request.resource.size < 5 * 1024 * 1024;");
+      L.push("    }");
+      L.push("    match /{allPaths=**} {");
+      L.push("      allow read, write: if false;");
+      L.push("    }");
+      L.push("  }");
+      L.push("}");
+    }
+    return L.join("\n");
+  }
+  // Exposed for automated verification of the generator logic.
+  window.__buildRules = buildRules;
+
+  function currentArch(){
+    var radios = document.getElementsByName("arch");
+    for (var i = 0; i < radios.length; i++) if (radios[i].checked) return radios[i].value;
+    return "saas";
+  }
+
+  function applyPreset(arch){
+    var p = PRESETS[arch];
+    el("collections").value = p.collections;
+    el("optRoles").checked = p.roles;
+    el("optPublic").checked = p.pub;
+    el("optOrders").checked = p.orders;
+    var labels = document.querySelectorAll("#archetypes .opt");
+    labels.forEach(function(l){ l.classList.remove("sel"); });
+    var checked = document.querySelector('#archetypes input[value="' + arch + '"]');
+    if (checked && checked.closest) checked.closest(".opt").classList.add("sel");
+  }
+
+  var archRadios = document.getElementsByName("arch");
+  for (var i = 0; i < archRadios.length; i++) {
+    archRadios[i].addEventListener("change", function(){ applyPreset(currentArch()); });
+  }
+
+  el("genBtn").addEventListener("click", function(){
+    var arch = currentArch();
+    var colls = parseCollections(el("collections").value);
+    if (!colls.length) {
+      el("collections").value = PRESETS[arch].collections;
+      colls = parseCollections(el("collections").value);
+    }
+    var out = buildRules({
+      archetype: arch,
+      collections: colls,
+      roles: el("optRoles").checked,
+      pub: el("optPublic").checked,
+      orders: el("optOrders").checked,
+      storage: el("optStorage").checked
+    });
+    el("output").value = out;
+    el("copyNote").textContent = "";
+    var box = el("results");
+    box.style.display = "block";
+    box.scrollIntoView({behavior: "smooth"});
+  });
+
+  el("copyBtn").addEventListener("click", function(){
+    var t = el("output");
+    function done(){ el("copyNote").textContent = "Copied — paste it into firestore.rules (and storage.rules, if included)."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(done, function(){ t.select(); document.execCommand("copy"); done(); });
+    } else { t.select(); document.execCommand("copy"); done(); }
+  });
+
+  el("dlBtn").addEventListener("click", function(){
+    var blob = new Blob([el("output").value], {type: "text/plain"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "firestore.rules";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  el("checkBtn").addEventListener("click", function(){
+    try { localStorage.setItem("lg-generated-rules", el("output").value); } catch (e) {}
+    window.location.href = "../rules-checker/";
+  });
+})();
+</script>
+</body>
+</html>

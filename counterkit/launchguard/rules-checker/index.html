@@ -83,7 +83,7 @@ service cloud.firestore {
     <button class="cta ghost" id="sampleBtn" type="button">Try a sample (vulnerable rules)</button>
     <button class="cta ghost" id="clearBtn" type="button">Clear</button>
   </div>
-  <p class="muted sans" style="font-size:13px;margin-top:14px">A heuristic scan, not an audit. It catches the patterns AI builders ship most; a clean result does not prove your rules are safe. When in doubt, work the <a href="../free-starter/">launch checklist</a>.</p>
+  <p class="muted sans" style="font-size:13px;margin-top:14px">A heuristic scan, not an audit. It catches the patterns AI builders ship most; a clean result does not prove your rules are safe. When in doubt, work the <a href="../free-starter/">launch checklist</a>. No rules yet? <a href="../rules-generator/">Generate a safe starter →</a> — answer four questions, get secure rules for your app type, then check them here.</p>
 </div></section>
 
 <section id="results" style="display:none"><div class="wrap">
@@ -259,6 +259,16 @@ service cloud.firestore {
   el("checkBtn").addEventListener("click", run);
   el("sampleBtn").addEventListener("click", function(){ el("rules").value = SAMPLE; run(); });
   el("clearBtn").addEventListener("click", function(){ el("rules").value = ""; el("results").style.display = "none"; el("rules").focus(); });
+
+  // Rules Generator handoff: if the generator saved rules, load and check them.
+  try {
+    var pending = localStorage.getItem("lg-generated-rules");
+    if (pending && !el("rules").value.trim()) {
+      el("rules").value = pending;
+      localStorage.removeItem("lg-generated-rules");
+      run();
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
