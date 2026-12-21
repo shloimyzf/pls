@@ -165,7 +165,7 @@ service cloud.firestore {
   function has(t, re){ return re.test(t); }
   function el(id){ return document.getElementById(id); }
 
-  function checks(t){
+  function checksOrig(t){
     var authOnly = has(t, /request\.auth\s*!=\s*null/) && !has(t, /request\.auth\.uid\s*==/) && !has(t, /request\.auth\.token\./);
     var writeAllows = has(t, /allow\s+(read\s*,\s*)?write|allow\s+(create|update)/);
     var fieldValidated = has(t, /hasOnly\s*\(/) || has(t, /hasAll\s*\(/) || has(t, /\.keys\(\)/);
@@ -219,6 +219,49 @@ service cloud.firestore {
         what: "<span class=\"mono\">request.auth.uid ==</span> comparisons are present — rules are checking whose data is touched, not just that someone is signed in.",
         fix: "Make sure every collection has one, not just the sensitive ones." }
     ];
+  }
+
+  // checker_fix v2 (Kestrel-loop 2026-12-21): v1 + per-match-block Holes 3/6.
+  function stripComments(t){ return t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,''); }
+  function blockAt(t, re){ const m = re.exec(t); if(!m) return null; const i = m.index + m[0].length - 1; let d = 0;
+    for(let j=i;j<t.length;j++){ if(t[j]==='{')d++; else if(t[j]==='}'){d--; if(d===0) return t.slice(i,j+1);} } return t.slice(i); }
+  function checksV1(raw){
+    const t = stripComments(raw); const base = checksOrig(t);
+    const uidEq = /request\.auth\.uid\s*==|==\s*request\.auth\.uid/;
+    const authOnly = uidEq.test(t) ? false : (/request\.auth\s*!=\s*null/.test(t) && !/request\.auth\.token\./.test(t));
+    const ob = blockAt(t, /match\s+\/(orders|payments)\/\S*\s*\{/);
+    let ordersRestricted = /hasRole\s*\(\s*['"]admin['"]\s*\)/.test(t) || /request\.auth\.token\.role\s*==\s*['"]admin['"]/.test(t);
+    if (ob) { const allows = ob.match(/allow\s+[a-z ,]*(update|write)[a-z ,]*:[^;]*;/g) || [];
+              if (allows.length && allows.every(a=>/:\s*if\s+false\s*;/.test(a))) ordersRestricted = true; }
+    const priceServerChecked = /price\w*\s*==\s*get\s*\(/i.test(t);
+    return base.map(r=>{
+      if (r.n===3) return {...r, found: authOnly};
+      if (r.n===6) return {...r, found: (/\b(ownerId|authorId|customerId)\b/.test(t) && !uidEq.test(t)) || (/\b(createdAt|updatedAt)\b/.test(t) && !/==\s*request\.time/.test(t))};
+      if (r.n===7) return {...r, found: !!ob && !ordersRestricted};
+      if (r.n===8) return {...r, found: /\b\w*(price|total)\w*\b/i.test(t) && !/recomput/i.test(t) && !priceServerChecked};
+      return r; });
+  }
+  function bodyAt(t, i){ let d=0; for(let j=i;j<t.length;j++){ if(t[j]==='{')d++; else if(t[j]==='}'){d--; if(!d) return [i,j];} } return [i,t.length-1]; }
+  function ruleFunctions(t){ const f={}, re=/function\s+(\w+)\s*\([^)]*\)\s*\{/g; let m;
+    while((m=re.exec(t))){ const [a,b]=bodyAt(t, m.index+m[0].length-1); f[m[1]]=t.slice(a+1,b); } return f; }
+  function expandFns(s, fns){ let out=s; for(let k=0;k<6;k++){ let add='';
+    for(const n in fns) if(new RegExp('\\b'+n+'\\s*\\(').test(out) && !out.includes('/*fn:'+n+'*/')) add+=' /*fn:'+n+'*/ '+fns[n];
+    if(!add) break; out+=add; } return out; }
+  function matchBlocks(t){ const out=[], re=/match\s+\S+\s*\{/g; let m;
+    while((m=re.exec(t))){ const [a,b]=bodyAt(t, m.index+m[0].length-1); let own=t.slice(a+1,b), r2=/match\s+\S+\s*\{/g, mm, cut=[];
+      while((mm=r2.exec(own))){ const [c,d]=bodyAt(own, mm.index+mm[0].length-1); cut.push([mm.index,d+1]); r2.lastIndex=d+1; }
+      for(const [c,d] of cut.reverse()) own=own.slice(0,c)+own.slice(d);
+      const allows=(own.match(/allow\s+[^:]+:[^;]*;/g)||[]).join('\u241E');
+      if(allows) out.push(allows); } return out; }
+  function checks(raw){
+    const t=stripComments(raw), fns=ruleFunctions(t), base=checksV1(raw);
+    const uidEq=/request\.auth\.uid\s*==|==\s*request\.auth\.uid/;
+    const blocks=matchBlocks(t).map(b=>expandFns(b,fns));
+    const stmts=matchBlocks(t).flatMap(b=>b.split('\u241E')).filter(a=>/allow\s+[^:]*\b(write|create|update|delete)\b/.test(a)).map(a=>expandFns(a,fns));
+    const authOnly = stmts.some(a=>/request\.auth\s*!=\s*null/.test(a) && !uidEq.test(a) && !/request\.auth\.token\./.test(a));
+    const ownerLoose = blocks.some(b=>/\b(ownerId|authorId|customerId)\b/.test(b) && !uidEq.test(b));
+    const timeLoose = blocks.some(b=>/\b(createdAt|updatedAt)\b/.test(b) && !/==\s*request\.time/.test(b));
+    return base.map(r=> r.n===3 ? {...r, found: authOnly} : r.n===6 ? {...r, found: ownerLoose||timeLoose} : r);
   }
 
   function run(){
