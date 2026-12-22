@@ -83,7 +83,7 @@ service cloud.firestore {
     <button class="cta ghost" id="sampleBtn" type="button">Try a sample (vulnerable rules)</button>
     <button class="cta ghost" id="clearBtn" type="button">Clear</button>
   </div>
-  <p class="muted sans" style="font-size:13px;margin-top:14px">A heuristic scan, not an audit. It catches the patterns AI builders ship most; a clean result does not prove your rules are safe. When in doubt, work the <a href="../free-starter/">launch checklist</a>. No rules yet? <a href="../rules-generator/">Generate a safe starter →</a> — answer four questions, get secure rules for your app type, then check them here.</p>
+  <p class="muted sans" style="font-size:13px;margin-top:14px">A heuristic scan, not an audit. It catches the patterns AI builders ship most; a clean result does not prove your rules are safe. Known limits: read-only “signed-in” allows aren’t flagged, helper functions are only inlined when they are a single return with simple arguments (nested calls inside the arguments can be missed), and it reads rules as text patterns, not with a real parser — some holes stay invisible to it. When in doubt, work the <a href="../free-starter/">launch checklist</a>. No rules yet? <a href="../rules-generator/">Generate a safe starter →</a> — answer four questions, get secure rules for your app type, then check them here.</p>
 </div></section>
 
 <section id="results" style="display:none"><div class="wrap">
@@ -124,7 +124,7 @@ service cloud.firestore {
   <div class="upsell">
     <h2>Found holes? Fix them this afternoon.</h2>
     <p>Start free: the <a href="../free-starter/">LaunchGuard Free Starter</a> gives you the deny-all lockdown rules, the full 12-holes write-up, and the launch checklist — no email, no account. The full <a href="../">LaunchGuard packet ($79 / $199)</a> adds production rules for all four app archetypes, the 40-question security self-audit, the rules unit-test starter, and the App Check / custom-claims / backups guides.</p>
-    <p style="margin-top:14px"><strong>Want your actual rules read by a human-grade reviewer?</strong> The <a href="../audit/">Firebase Rules Audit</a> is a fixed <strong>$49</strong> (first 3 at this price): send your <code>firestore.rules</code>, get back every hole ranked by severity plus a fixed, tested rules file within 48 hours. <strong>No charge if clean</strong> — if nothing is wrong, you pay nothing.</p>
+    <p style="margin-top:14px"><strong>Want your actual rules read line by line?</strong> The <a href="../audit/">Firebase Rules Audit</a> is a fixed <strong>$49</strong> (first 3 at this price): send your <code>firestore.rules</code>, get back every hole ranked by severity plus a fixed, tested rules file within 48 hours. <strong>No charge if clean</strong> — if nothing is wrong, you pay nothing.</p>
     <p><a href="../free-starter/">Get the free starter →</a> &nbsp;·&nbsp; <a href="../">See the full LaunchGuard packet →</a></p>
   </div>
 </div></section>
@@ -223,7 +223,15 @@ service cloud.firestore {
   }
 
   // checker_fix v2 (Kestrel-loop 2026-12-21): v1 + per-match-block Holes 3/6.
-  function stripComments(t){ return t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,''); }
+  // checker_fix v2.2: quote-aware comment stripping — "https://..." in a string no longer truncates the line.
+  function stripComments(t){ let out='', q=null;
+    for(let i=0;i<t.length;i++){ const c=t[i], n=t[i+1];
+      if(q){ out+=c; if(c===q&&t[i-1]!=='\\') q=null; continue; }
+      if(c==='"'||c==="'"){ q=c; out+=c; continue; }
+      if(c==='/'&&n==='/'){ while(i<t.length&&t[i]!=='\n') i++; out+='\n'; continue; }
+      if(c==='/'&&n==='*'){ i+=2; while(i<t.length&&!(t[i]==='*'&&t[i+1]==='/')) i++; i++; continue; }
+      out+=c; }
+    return out; }
   function blockAt(t, re){ const m = re.exec(t); if(!m) return null; const i = m.index + m[0].length - 1; let d = 0;
     for(let j=i;j<t.length;j++){ if(t[j]==='{')d++; else if(t[j]==='}'){d--; if(d===0) return t.slice(i,j+1);} } return t.slice(i); }
   function checksV1(raw){
@@ -254,7 +262,7 @@ service cloud.firestore {
       for(const [c,d] of cut.reverse()) own=own.slice(0,c)+own.slice(d);
       const allows=(own.match(/allow\s+[^:]+:[^;]*;/g)||[]).join('\u241E');
       if(allows) out.push(allows); } return out; }
-  function checks(raw){
+  function checksV2(raw){
     const t=stripComments(raw), fns=ruleFunctions(t), base=checksV1(raw);
     const uidEq=/request\.auth\.uid\s*==|==\s*request\.auth\.uid/;
     const blocks=matchBlocks(t).map(b=>expandFns(b,fns));
@@ -263,6 +271,31 @@ service cloud.firestore {
     const ownerLoose = blocks.some(b=>/\b(ownerId|authorId|customerId)\b/.test(b) && !uidEq.test(b));
     const timeLoose = blocks.some(b=>/\b(createdAt|updatedAt)\b/.test(b) && !/==\s*request\.time/.test(b));
     return base.map(r=> r.n===3 ? {...r, found: authOnly} : r.n===6 ? {...r, found: ownerLoose||timeLoose} : r);
+  }
+
+  // checker_fix v2.2 (= v2.1 + quote-aware stripComments above): Hole 1 judged per allow
+  // statement, single-return helpers inlined, true/false folded across top-level || and &&.
+  function returnExprs(t){ const f={}, re=/function\s+(\w+)\s*\([^)]*\)\s*\{/g; let m;
+    while((m=re.exec(t))){ const ab=bodyAt(t,m.index+m[0].length-1); const r=/^\s*return\s+([\s\S]*?);?\s*$/.exec(t.slice(ab[0]+1,ab[1])); if(r) f[m[1]]=r[1]; } return f; }
+  function inlineHelpers(expr,f){ for(let k=0;k<6;k++){ let changed=false;
+    for(const n in f){ const re=new RegExp('\\b'+n+'\\s*\\(([^()]*)\\)','g'); expr=expr.replace(re,()=>{changed=true; return '('+f[n]+')';}); }
+    if(!changed) break; } return expr; }
+  function splitTop(s,op){ const out=[]; let d=0,q=null,last=0;
+    for(let i=0;i<s.length;i++){ const c=s[i]; if(q){ if(c===q&&s[i-1]!=='\\') q=null; continue; }
+      if(c==='"'||c==="'"){q=c;continue;} if(c==='('||c==='[')d++; else if(c===')'||c===']')d--;
+      else if(d===0&&s.startsWith(op,i)){ out.push(s.slice(last,i)); last=i+op.length; i+=op.length-1; } }
+    out.push(s.slice(last)); return out; }
+  function unwrapParens(s){ s=s.trim(); while(s.startsWith('(')&&s.endsWith(')')){ let d=0,ok=true;
+      for(let i=0;i<s.length;i++){ if(s[i]==='(')d++; else if(s[i]===')'){d--; if(d===0&&i<s.length-1){ok=false;break;}} }
+      if(!ok)break; s=s.slice(1,-1).trim(); } return s; }
+  function isTrueCond(s){ s=unwrapParens(s); if(s==='true') return true;
+    const ors=splitTop(s,'||'); if(ors.length>1) return ors.some(isTrueCond);
+    const ands=splitTop(s,'&&'); if(ands.length>1) return ands.every(isTrueCond); return false; }
+  function checks(raw){
+    const t=stripComments(raw), f=returnExprs(t), base=checksV2(raw);
+    const conds=[...t.matchAll(/allow\s+[^:;]+:\s*if\s+([^;]*);/g)].map(m=>inlineHelpers(m[1],f));
+    const open=conds.some(isTrueCond);
+    return base.map(r=> r.n===1 ? {...r, found: open} : r);
   }
 
   function run(){
