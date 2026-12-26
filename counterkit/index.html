@@ -201,9 +201,6 @@
   <p class="muted" style="margin-top:18px"><em>Consider: a single month on most ordering platforms costs more than CounterKit costs forever — and they take their percentage of every order, indefinitely.</em></p>
   <div class="ratebar">
     <span>Pay by <b>Cash App</b> — <a href="https://cash.app/$qwerty69x" style="color:inherit"><b>$qwerty69x</b></a> · plain dollars, no conversion</span>
-    <span>Bitcoin also accepted — live rate: <b id="btc-rate">loading…</b></span>
-    <span>Single-Business ≈ <b id="btc-149">—</b></span>
-    <span>Multi-Location ≈ <b id="btc-349">—</b></span>
   </div>
 </div></section>
 
@@ -219,7 +216,7 @@
 
 <section id="order"><div class="wrap">
   <h2>How to order</h2>
-  <p class="muted">CounterKit is sold directly, and payment is by Cash App — no accounts, no checkout cart, no platform in the middle. Bitcoin is accepted too, if you prefer it. Orders are handled personally, by email, in three steps:</p>
+  <p class="muted">CounterKit is sold directly, and payment is by Cash App — no accounts, no checkout cart, no platform in the middle. Orders are handled personally, by email, in three steps:</p>
   <div class="ordersteps">
     <div class="os"><div class="n">1</div><div>
       <h4>Email us the tier you want</h4>
@@ -227,7 +224,7 @@
     </div></div>
     <div class="os"><div class="n">2</div><div>
       <h4>Pay by Cash App</h4>
-      <p>You’ll receive a reply confirming your order. Pay the tier price in dollars to <a href="https://cash.app/$qwerty69x"><b>$qwerty69x</b></a> on Cash App, and put your tier and your email in the payment note — that’s how your payment is matched to your order. Prefer Bitcoin? Say so in your email, and you’ll receive an exact BTC amount and payment address instead.</p>
+      <p>You’ll receive a reply confirming your order. Pay the tier price in dollars to <a href="https://cash.app/$qwerty69x"><b>$qwerty69x</b></a> on Cash App, and put your tier and your email in the payment note — that’s how your payment is matched to your order.</p>
     </div></div>
     <div class="os"><div class="n">3</div><div>
       <h4>Confirm, download</h4>
@@ -254,8 +251,8 @@
   <details><summary>Can I change the menu, prices, and look?</summary><p>Menu and prices: yes — live, from the admin page, with nothing to redeploy. The look and wording: yes — one CSS file with the palette at the top, and your business name and tab policy in one configuration file.</p></details>
   <details><summary>Is my data mine?</summary><p>Entirely. Everything resides in your Firebase project under your Google account. We never see your guests, your orders, or your tabs.</p></details>
   <details><summary>What do I need to run it?</summary><p>A free Google account (for Firebase) and somewhere to host static files — Firebase Hosting, Netlify, Vercel, and GitHub Pages all offer complimentary tiers.</p></details>
-  <details><summary>How do I pay, and when do I get my download?</summary><p>Payment is by Cash App, arranged personally by email (see “How to order” above). Email the tier you want; pay the tier price in dollars to $qwerty69x with your tier and email in the payment note — once the payment lands, the download is emailed to you. Bitcoin is also accepted on request: you’ll receive an exact BTC amount at the live rate instead. There is no instant checkout; replies are typically sent within a few hours.</p></details>
-  <details><summary>What is the refund policy?</summary><p>The 14-Day “Running Counter” Guarantee above. Refunds are issued via Cash App to the account you paid from (or in Bitcoin, if you paid in Bitcoin).</p></details>
+  <details><summary>How do I pay, and when do I get my download?</summary><p>Payment is by Cash App, arranged personally by email (see “How to order” above). Email the tier you want; pay the tier price in dollars to $qwerty69x with your tier and email in the payment note — once the payment lands, the download is emailed to you. There is no instant checkout; replies are typically sent within a few hours.</p></details>
+  <details><summary>What is the refund policy?</summary><p>The 14-Day “Running Counter” Guarantee above. Refunds are issued via Cash App to the account you paid from.</p></details>
 </div></section>
 
 <footer><div class="wrap">
@@ -264,22 +261,5 @@
   <p>Orders &amp; support: shloimyf33107+counterkit@gmail.com</p>
 </div></footer>
 
-<script>
-(function(){
-  function fmt(n){return n.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');}
-  fetch('https://mempool.space/api/v1/prices')
-    .then(function(r){return r.json();})
-    .then(function(d){
-      var usd = d.USD;
-      if(!usd) throw new Error('no rate');
-      document.getElementById('btc-rate').textContent = '$' + usd.toLocaleString('en-US');
-      document.getElementById('btc-149').textContent = fmt(149/usd) + ' BTC';
-      document.getElementById('btc-349').textContent = fmt(349/usd) + ' BTC';
-    })
-    .catch(function(){
-      document.getElementById('btc-rate').textContent = 'unavailable right now';
-    });
-})();
-</script>
 </body>
 </html>

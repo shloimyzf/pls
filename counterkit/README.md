@@ -26,10 +26,10 @@ Independent cafés and espresso bars · bakeries, delis, juice bars · food truc
 
 ## Ordering
 
-Sold directly, by email, payment in Bitcoin — no accounts, no checkout cart, no platform in the middle:
+Sold directly, by email, payment by Cash App — no accounts, no checkout cart, no platform in the middle:
 
 1. Email **shloimyf33107+counterkit@gmail.com** with the tier you want
-2. Get a reply with your exact BTC amount at the live rate and the payment address
-3. Send it; when it confirms on-chain, `CounterKit-v1.zip` arrives by email with setup guidance
+2. Get a reply confirming your order
+3. Pay the tier price in dollars to **$qwerty69x** on Cash App, with your tier and email in the payment note; once the payment lands, `CounterKit-v1.zip` arrives by email with setup guidance
 
 Covered by a 14-day "Running Counter" guarantee: set it up within fourteen days; if it doesn't run your counter's ordering and house tabs as described and we can't make it right by email, full refund.

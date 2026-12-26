@@ -171,15 +171,12 @@ match /{document=**} {<br>
   </div>
   <div class="ratebar">
     <span>Pay by <b>Cash App</b> — <a href="https://cash.app/$qwerty69x" style="color:inherit"><b>$qwerty69x</b></a> · plain dollars, no conversion</span>
-    <span>Bitcoin also accepted — live rate: <b id="btc-rate">loading…</b></span>
-    <span>Launch ≈ <b id="btc-79">—</b></span>
-    <span>Studio ≈ <b id="btc-199">—</b></span>
   </div>
 </div></section>
 
 <section id="order"><div class="wrap">
   <h2>How to order</h2>
-  <p class="muted">LaunchGuard is sold directly, payment by Cash App — no accounts, no checkout cart, no platform in the middle. Bitcoin is accepted too, if you prefer it. Three steps:</p>
+  <p class="muted">LaunchGuard is sold directly, payment by Cash App — no accounts, no checkout cart, no platform in the middle. Three steps:</p>
   <div class="ordersteps">
     <div class="os"><div class="n">1</div><div>
       <h4>Email us the tier you want</h4>
@@ -187,7 +184,7 @@ match /{document=**} {<br>
     </div></div>
     <div class="os"><div class="n">2</div><div>
       <h4>Pay by Cash App</h4>
-      <p>You'll receive a reply confirming your order. Pay the tier price in dollars to <a href="https://cash.app/$qwerty69x"><b>$qwerty69x</b></a> on Cash App, and put "LaunchGuard", your tier, and your email in the payment note — that's how your payment is matched to your order. Prefer Bitcoin? Say so in your email, and you'll receive an exact BTC amount and payment address instead.</p>
+      <p>You'll receive a reply confirming your order. Pay the tier price in dollars to <a href="https://cash.app/$qwerty69x"><b>$qwerty69x</b></a> on Cash App, and put "LaunchGuard", your tier, and your email in the payment note — that's how your payment is matched to your order.</p>
     </div></div>
     <div class="os"><div class="n">3</div><div>
       <h4>Confirm, download</h4>
@@ -221,8 +218,8 @@ match /{document=**} {<br>
   <details><summary>I'm not a security expert. Can I actually do this in an afternoon?</summary><p>That's the design target. Pick the archetype closest to your app, adapt the marked sections (names, fields, roles), run the test starter against the emulator, then work the launch checklist top to bottom.</p></details>
   <details><summary>Does this guarantee my app is secure?</summary><p>No — and distrust anyone who sells that. LaunchGuard gives you production-grade patterns, a self-audit, and tests that prove the rules behave. Your app logic still needs your eyes; the checklist tells you where to point them.</p></details>
   <details><summary>Can I use it for client work?</summary><p>Yes, on the Studio tier (up to 5 projects). Launch covers one of your own projects.</p></details>
-  <details><summary>How do I pay, and when do I get my download?</summary><p>Payment is by Cash App, arranged personally by email (see “How to order”). Pay the tier price in dollars to $qwerty69x with your tier and email in the payment note — once the payment lands, the download is emailed to you. Bitcoin is also accepted on request.</p></details>
-  <details><summary>What is the refund policy?</summary><p>The 14-Day “Safe to Ship” Guarantee above. Refunds are issued via Cash App to the account you paid from (or in Bitcoin, if you paid in Bitcoin).</p></details>
+  <details><summary>How do I pay, and when do I get my download?</summary><p>Payment is by Cash App, arranged personally by email (see “How to order”). Pay the tier price in dollars to $qwerty69x with your tier and email in the payment note — once the payment lands, the download is emailed to you.</p></details>
+  <details><summary>What is the refund policy?</summary><p>The 14-Day “Safe to Ship” Guarantee above. Refunds are issued via Cash App to the account you paid from.</p></details>
   <p class="muted" style="margin-top:22px">Also from this workshop: <a href="../">CounterKit</a> — the ordering + house-tab system for independent counters. Both kits together: <a href="../bundle/">Indie Firebase Bundle — $199</a>. Want it done for you? <a href="audit/">Firebase Rules Audit — fixed $49, 48 hours</a>.</p>
 </div></section>
 
@@ -231,19 +228,5 @@ match /{document=**} {<br>
   <p>Orders &amp; support: shloimyf33107+counterkit@gmail.com</p>
 </div></footer>
 
-<script>
-(function(){
-  function fmt(n){return n.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');}
-  fetch('https://mempool.space/api/v1/prices')
-    .then(function(r){return r.json();})
-    .then(function(d){
-      var usd=d.USD; if(!usd) throw new Error('no rate');
-      document.getElementById('btc-rate').textContent='$'+usd.toLocaleString('en-US');
-      document.getElementById('btc-79').textContent=fmt(79/usd)+' BTC';
-      document.getElementById('btc-199').textContent=fmt(199/usd)+' BTC';
-    })
-    .catch(function(){document.getElementById('btc-rate').textContent='unavailable right now';});
-})();
-</script>
 </body>
 </html>
