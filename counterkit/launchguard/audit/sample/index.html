@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample Firebase Rules Audit — what the $49 audit actually delivers | LaunchGuard</title>
+<meta name="description" content="A full sample audit report: findings ranked by severity, what an attacker could do, and the fixed firestore.rules. See exactly what the $49 Firebase Rules Audit delivers before you order.">
+<style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:32px 20px;line-height:1.6;color:#1a1a1a;background:#fdfcf8}h1{font-size:32px;line-height:1.2}h2{margin-top:36px}.cta{display:inline-block;background:#1a1a1a;color:#fff;padding:14px 22px;border-radius:8px;text-decoration:none;font-family:sans-serif}.muted{color:#666}li{margin:6px 0}code{background:#eee;padding:1px 5px;border-radius:4px}pre{background:#1a1a1a;color:#f2f2f2;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #ddd;padding:8px 10px;text-align:left;vertical-align:top}.crit{color:#b00020;font-weight:bold}.high{color:#c75100;font-weight:bold}.med{color:#8a6d00;font-weight:bold}</style></head>
+<body>
+<p class="muted">LaunchGuard · sample audit report</p>
+<h1>This is what a $49 audit looks like.</h1>
+<p><strong>Sample, not a real customer.</strong> The app below is fictional — a booking app an AI builder generated — but the holes are the exact ones we see in AI-built Firebase apps every week, and the report format, severity ranking, and fixed-rules deliverable are identical to a paid audit.</p>
+<h2>The rules that were sent in</h2>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /bookings/{bookingId} {
+      allow read, write: if true;
+    }
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+<h2>Findings, ranked by severity</h2>
+<table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>What an attacker can do</th></tr>
+<tr><td>1</td><td class="crit">Critical</td><td><code>/bookings</code> is world-readable and world-writable (<code>if true</code>).</td><td>No login needed: dump every customer's name, phone, and booking; delete or alter bookings with one API call from a browser console.</td></tr>
+<tr><td>2</td><td class="crit">Critical</td><td>Catch-all <code>/{document=**}</code> grants every signed-in user full access to every collection, including ones added later.</td><td>Anyone who creates a free account can read and write the entire database — including future admin or payment collections nobody remembered to lock.</td></tr>
+<tr><td>3</td><td class="high">High</td><td><code>/users/{userId}</code> checks only that <em>someone</em> is signed in, not that it is <em>their</em> document.</td><td>Any user can edit any other user's profile — change emails, set <code>role: "admin"</code> if the app trusts that field, lock people out.</td></tr>
+<tr><td>4</td><td class="high">High</td><td>No field allowlist on writes.</td><td>Clients can write fields the UI never shows — price, status, discount, owner — because the rules never say which fields are allowed.</td></tr>
+<tr><td>5</td><td class="med">Medium</td><td>No validation on types or sizes.</td><td>Oversized or wrong-typed documents bloat storage and break downstream code that assumes, say, a string phone number.</td></tr>
+</table>
+<h2>The fixed rules delivered with the audit</h2>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(userId) {
+      return signedIn() &amp;&amp; request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        &amp;&amp; request.resource.data.keys().hasOnly(['name', 'phone', 'createdAt']);
+      allow update: if isOwner(userId)
+        &amp;&amp; request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['name', 'phone']);
+      allow delete: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if signedIn()
+        &amp;&amp; resource.data.customerId == request.auth.uid;
+      allow create: if signedIn()
+        &amp;&amp; request.resource.data.customerId == request.auth.uid
+        &amp;&amp; request.resource.data.keys().hasOnly(
+             ['customerId', 'service', 'startsAt', 'status', 'createdAt'])
+        &amp;&amp; request.resource.data.status == 'pending';
+      // Status changes are staff-only (custom claim), never the customer.
+      allow update: if signedIn()
+        &amp;&amp; request.auth.token.admin == true;
+      allow delete: if false;
+    }
+
+    // Deny everything not matched above — including future collections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}</pre>
+<p>Every paid audit also includes notes on what rules alone can't fix for <em>your</em> app — App Check, secrets sitting in client code, backups — and one round of follow-up questions by email.</p>
+<h2>Want yours read like this?</h2>
+<p>Fixed <strong>$49</strong> one-time (first 3 audits at this price), delivered by email within 48 hours. <strong>No charge if clean</strong> — if your rules have nothing wrong, you pay nothing.</p>
+<p><a class="cta" href="../">Order the audit — $49 →</a></p>
+<p class="muted">Free first: run your rules through the <a href="../../rules-checker/">Rules Checker</a> (10 seconds, nothing uploaded), or generate a safe starter with the <a href="../../rules-generator/">Rules Generator</a>. Prefer to do it yourself? <a href="../../">LaunchGuard</a> ($79) is the full kit.</p>
+<p class="muted">Honest limits: a rules audit, not a full penetration test and not legal/security advice.</p>
+</body></html>
